@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jackkilldananjaya-glitch.github.io/dananjaya-bag-design/sitemap.xml
