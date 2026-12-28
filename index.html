@@ -111,7 +111,7 @@
 <main id="top">
   <div class="wrap hero">
     <div class="greeting" id="snjack-greeting" role="status" aria-live="polite">
-      <p id="greeting-text">Ciao! Benvenuto in <b>SNJACK</b>. Vuoi dare un'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b></p>
+      <p id="greeting-text">Salve! Benvenuto in <b>SNJACK</b>. Vuoi dare un'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b></p>
       <div class="g-actions">
         <a class="btn primary" href="#galleria">Vedi il catalogo</a>
         <span id="greeting-name-wrap">
@@ -282,12 +282,12 @@ copy.addEventListener('click',async()=>{await navigator.clipboard.writeText(resu
     var returning=read(VISIT_KEY)==='1';
     if(name){
       text.innerHTML='';
-      text.appendChild(document.createTextNode(returning?'Ciao ':'Ciao '));
+      text.appendChild(document.createTextNode(returning?'Salve ':'Salve '));
       var b=document.createElement('b');b.textContent=name;text.appendChild(b);
       text.appendChild(document.createTextNode(returning?', bentornato! Come stai? Vuoi dare un\'occhiata al nostro catalogo? Un saluto da SNJ.':'! Come stai? Vuoi dare un\'occhiata al nostro catalogo? Un saluto da SNJ.'));
       wrap.hidden=true;change.hidden=false;forget.hidden=false;
     }else{
-      text.innerHTML=returning?'Ciao, <b>bentornato</b> in SNJACK! Come stai? Vuoi dare un\'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b>':'Ciao! Benvenuto in <b>SNJACK</b>. Vuoi dare un\'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b>';
+      text.innerHTML=returning?'Salve, <b>bentornato</b> in SNJACK! Come stai? Vuoi dare un\'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b>':'Salve! Benvenuto in <b>SNJACK</b>. Vuoi dare un\'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b>';
       wrap.hidden=false;change.hidden=true;forget.hidden=true;
     }
   }
