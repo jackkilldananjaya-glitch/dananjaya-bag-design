@@ -95,12 +95,34 @@
     .marquee{background:linear-gradient(90deg,#031923,#1e1b4b,#073642);border-block-color:rgba(196,181,253,.55)}
     input,select,textarea{background:#05222e;border-color:rgba(125,211,252,.55)}
     footer{border-top-color:rgba(196,181,253,.45)}
+
+    .greeting{margin:0 0 28px;padding:18px 20px;border:1px solid rgba(232,196,116,.55);border-radius:18px;background:linear-gradient(135deg,rgba(14,90,109,.55),rgba(49,46,129,.55));box-shadow:0 12px 34px rgba(0,0,0,.28)}
+    .greeting p{margin:0;font-size:clamp(1.05rem,2.4vw,1.3rem);line-height:1.5}
+    .greeting p b{color:var(--gold2)}
+    .greeting .g-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+    .greeting input{padding:11px 14px;border-radius:999px;border:1px solid rgba(125,211,252,.55);color:var(--ivory);font:inherit;min-width:min(240px,100%)}
+    .greeting button{cursor:pointer;font:inherit}
+    .greeting .g-note{margin-top:10px;font-size:.85rem;color:var(--muted)}
+    .greeting .g-link{background:none;border:0;color:var(--gold2);text-decoration:underline;padding:6px 2px}
   </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#top">DANANJAYA <b>BAG DESIGN</b></a><nav><a href="#chi-sono">Chi sono</a><a href="#snjack">SNJACK</a><a href="#galleria">Galleria</a><a href="#portafogli">Portafogli</a><a href="#come-funziona">Come funziona</a><a href="#idea">La tua idea</a><a href="#contatti">Contattami</a></nav></div></header>
 <main id="top">
   <div class="wrap hero">
+    <div class="greeting" id="snjack-greeting" role="status" aria-live="polite">
+      <p id="greeting-text">Ciao! Benvenuto in <b>SNJACK</b>. Vuoi dare un'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b></p>
+      <div class="g-actions">
+        <a class="btn primary" href="#galleria">Vedi il catalogo</a>
+        <span id="greeting-name-wrap">
+          <input id="greeting-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Come ti chiami? (facoltativo)" aria-label="Il tuo nome, facoltativo">
+          <button class="btn" type="button" id="greeting-save">Salva il mio nome</button>
+        </span>
+        <button class="g-link" type="button" id="greeting-change" hidden>Cambia nome</button>
+        <button class="g-link" type="button" id="greeting-forget" hidden>Dimentica il mio nome</button>
+      </div>
+      <p class="g-note">Il nome è facoltativo e resta salvato solo su questo telefono/computer: non viene inviato a Google né a noi.</p>
+    </div>
     <div class="eyebrow">Design italiano • Mitologia • Arte</div>
     <h1>Io creo le borse. Tu porti l’idea, io la trasformo in una collezione.</h1>
     <p class="lead">La mia collezione di borse premium ispirata alla mitologia: dal concept visivo alla ricerca di un partner per prototipo, produzione e distribuzione.</p>
@@ -242,6 +264,44 @@ const form=document.getElementById('idea-form'),result=document.getElementById('
 form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form);result.value=`Buongiorno Dananjaya,\n\nsono ${d.get('nome')}.\nTipo di progetto: ${d.get('tipo')}.\nLa mia idea: ${d.get('idea')}\n\nVorrei valutare una collaborazione per trasformarla in una collezione di borse.`;wrap.hidden=false;copy.hidden=false;result.focus();});
 const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px -30px 0px'});document.querySelectorAll('.card,.model,.step,.gallery figure').forEach(el=>{el.classList.add('reveal');observer.observe(el)});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 copy.addEventListener('click',async()=>{await navigator.clipboard.writeText(result.value);copy.textContent='Messaggio copiato';setTimeout(()=>copy.textContent='Copia il messaggio',1800);});
+</script>
+
+<script>
+(function(){
+  var NAME_KEY='snjack-visitor-name', VISIT_KEY='snjack-visited';
+  var text=document.getElementById('greeting-text');
+  var wrap=document.getElementById('greeting-name-wrap');
+  var input=document.getElementById('greeting-name');
+  var save=document.getElementById('greeting-save');
+  var change=document.getElementById('greeting-change');
+  var forget=document.getElementById('greeting-forget');
+  function store(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+  function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function render(){
+    var name=(read(NAME_KEY)||'').trim();
+    var returning=read(VISIT_KEY)==='1';
+    if(name){
+      text.innerHTML='';
+      text.appendChild(document.createTextNode(returning?'Ciao ':'Ciao '));
+      var b=document.createElement('b');b.textContent=name;text.appendChild(b);
+      text.appendChild(document.createTextNode(returning?', bentornato! Come stai? Vuoi dare un\'occhiata al nostro catalogo? Un saluto da SNJ.':'! Come stai? Vuoi dare un\'occhiata al nostro catalogo? Un saluto da SNJ.'));
+      wrap.hidden=true;change.hidden=false;forget.hidden=false;
+    }else{
+      text.innerHTML=returning?'Ciao, <b>bentornato</b> in SNJACK! Come stai? Vuoi dare un\'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b>':'Ciao! Benvenuto in <b>SNJACK</b>. Vuoi dare un\'occhiata al nostro catalogo? <b>Un saluto da SNJ.</b>';
+      wrap.hidden=false;change.hidden=true;forget.hidden=true;
+    }
+  }
+  save.addEventListener('click',function(){
+    var name=input.value.trim().slice(0,40);
+    if(name){store(NAME_KEY,name);input.value='';render();}
+    else{input.focus();}
+  });
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();save.click();}});
+  change.addEventListener('click',function(){wrap.hidden=false;change.hidden=true;input.value=read(NAME_KEY)||'';input.focus();input.select();});
+  forget.addEventListener('click',function(){store(NAME_KEY,null);input.value='';render();});
+  render();
+  store(VISIT_KEY,'1');
+})();
 </script>
 </body>
 </html>
