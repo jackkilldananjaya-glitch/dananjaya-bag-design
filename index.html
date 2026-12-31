@@ -351,5 +351,47 @@ copy.addEventListener('click',async()=>{await navigator.clipboard.writeText(resu
 })();
 </script>
 <section id="privacy" style="max-width:900px;margin:40px auto;padding:20px;line-height:1.6"><h2>Privacy e cookie</h2><p>Questo sito non usa Google Analytics né pixel pubblicitari. Il nome facoltativo del saluto resta salvato solo sul tuo telefono/computer e puoi cancellarlo con “Dimentica il mio nome”. Il modulo prepara solo un messaggio da copiare: il sito non salva né invia automaticamente i dati. In fondo alla pagina un contatore esterno (hits.sh) conta le visite in modo indicativo: come il servizio che ospita il sito (GitHub Pages), riceve dati tecnici della connessione, come indirizzo IP e tipo di browser, necessari per mostrare pagina e contatore. Non usiamo questi dati per profilazione o pubblicità. Link esterni come Instagram ed email si aprono sui rispettivi servizi. Per domande: jackkilldananjaya@gmail.com. Questa è una nota tecnica semplice, non un parere legale.</p></section>
+
+<!-- Animazioni GSAP: solo movimenti, testi e font invariati (2026-12-31) -->
+<style>html.gsap-on .reveal{transition:none}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  if(!window.gsap || !window.ScrollTrigger){ return; }
+  document.documentElement.classList.add('gsap-on');
+  gsap.registerPlugin(ScrollTrigger);
+  var mm = gsap.matchMedia();
+  mm.add({
+    reduceMotion: "(prefers-reduced-motion: reduce)",
+    fullMotion: "(prefers-reduced-motion: no-preference)"
+  }, function(context){
+    var reduced = !!context.conditions.reduceMotion;
+    if(reduced){
+      document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('visible'); });
+      gsap.set('.hero .eyebrow, .hero h1, .hero .lead, .hero .actions', {autoAlpha:1, y:0});
+      return;
+    }
+    var tl = gsap.timeline({defaults:{ease:"power3.out"}});
+    tl.from('.hero .eyebrow', {autoAlpha:0, y:16, duration:0.5})
+      .from('.hero h1', {autoAlpha:0, y:44, duration:0.85}, "-=0.2")
+      .from('.hero .lead', {autoAlpha:0, y:24, duration:0.7}, "-=0.45")
+      .from('.hero .actions', {autoAlpha:0, y:18, duration:0.6}, "-=0.4");
+    ScrollTrigger.batch('.reveal', {
+      start: "top 88%",
+      onEnter: function(batch){
+        gsap.fromTo(batch, {autoAlpha:0, y:30}, {autoAlpha:1, y:0, duration:0.75, ease:"power3.out", stagger:0.08, overwrite:true,
+          onComplete: function(){ batch.forEach(function(el){ el.classList.add('visible'); gsap.set(el,{clearProps:"opacity,transform,visibility"}); }); }});
+      }
+    });
+    gsap.utils.toArray('main section, .marquee').forEach(function(el){
+      if(el.classList.contains('reveal')) return;
+      gsap.fromTo(el, {autoAlpha:0, y:24}, {autoAlpha:1, y:0, duration:0.7, ease:"power3.out",
+        scrollTrigger:{trigger:el, start:"top 92%", toggleActions:"play none none none"}});
+    });
+    window.addEventListener('load', function(){ ScrollTrigger.refresh(); });
+  });
+})();
+</script>
 </body>
 </html>
